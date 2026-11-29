@@ -169,7 +169,6 @@ class SettingsDialog {
     private display(configuration: Configuration): void {
         this.configuration = configuration;
         if (this.inputs.size === 0) this.populateLimits(configuration);
-        this.key.maxLength = configuration.credentialLimit;
         this.key.placeholder = {
             missing: '',
             saved: message('settings.savedKey'),

@@ -1,6 +1,6 @@
 """Messages for private settings, the API key, and state storage."""
 
-KEY_EMPTY = 'Enter a KIE API key of 1 to {maximum} characters without spaces at either end.'
+KEY_EMPTY = 'Enter a KIE API key without spaces at either end.'
 
 KEY_REQUIRED = "Set your KIE API key in KIE Settings or in the server's KIE_API_KEY before running."
 
@@ -26,8 +26,6 @@ SETTING_UNKNOWN = 'The KIE settings file has an unknown setting. Remove it or re
 
 STATE_DIRECTORY_ABSOLUTE = 'Set KIE_COMFY_STATE_DIRECTORY to an absolute folder path.'
 
-STATE_FILE_SIZE = 'A KIE state file is larger than expected. Check the state folder.'
-
 STATE_UNREADABLE = (
     "The KIE extension's private state could not be read or written. Check the state folder's permissions."
 )
@@ -46,6 +44,5 @@ __all__ = [
     'SETTING_READ_ONLY',
     'SETTING_UNKNOWN',
     'STATE_DIRECTORY_ABSOLUTE',
-    'STATE_FILE_SIZE',
     'STATE_UNREADABLE',
 ]

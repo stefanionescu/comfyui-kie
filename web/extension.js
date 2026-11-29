@@ -80,16 +80,6 @@ var browserRoutes = {
   }
 };
 
-// web/scripts/browser.ts
-var browserLimits = {
-  requestTimeoutMilliseconds: 1e4,
-  maxErrorCharacters: 1024
-};
-var browserPatterns = {
-  revision: /^[a-f0-9]{64}$/,
-  settingName: /^[a-z][a-z_]+$/
-};
-
 // node_modules/valibot/dist/index.mjs
 var store$4;
 var DEFAULT_CONFIG = {
@@ -173,22 +163,6 @@ function _standardSchema(schema) {
     validate: (value$1) => schema["~run"]({ value: value$1 }, /* @__PURE__ */ getGlobalConfig())
   };
   return schema;
-}
-// @__NO_SIDE_EFFECTS__
-function maxLength(requirement, message$1) {
-  return {
-    kind: "validation",
-    type: "max_length",
-    reference: maxLength,
-    async: false,
-    expects: `<=${requirement}`,
-    requirement,
-    message: message$1,
-    "~run"(dataset, config$1) {
-      if (dataset.typed && dataset.value.length > this.requirement) _addIssue(this, "length", dataset, config$1, { received: `${dataset.value.length}` });
-      return dataset;
-    }
-  };
 }
 // @__NO_SIDE_EFFECTS__
 function maxValue(requirement, message$1) {
@@ -535,7 +509,7 @@ function safeParse(schema, input, config$1) {
 }
 
 // web/scripts/schema.ts
-var errorTextSchema = pipe(string(), minLength(1), maxLength(browserLimits.maxErrorCharacters));
+var errorTextSchema = pipe(string(), minLength(1));
 var publicErrorSchema = object({
   error: optional(errorTextSchema)
 });
@@ -544,6 +518,12 @@ function parsePublicError(value) {
   if (!result.success) return void 0;
   return result.output.error;
 }
+
+// web/scripts/browser.ts
+var browserPatterns = {
+  revision: /^[a-f0-9]{64}$/,
+  settingName: /^[a-z][a-z_]+$/
+};
 
 // web/scripts/text.ts
 var TEXT = {
@@ -608,10 +588,8 @@ var configurationDocumentSchema = object({
     source: picklist(["missing", "saved", "environment"])
   }),
   setting_ranges: unknown(),
-  settings: unknownRecordSchema,
-  credential_limit: unknown()
+  settings: unknownRecordSchema
 });
-var credentialLimitSchema = pipe(number(), safeInteger(), minValue(1));
 function parseDefinitions(value) {
   const document2 = safeParse(unknownRecordSchema, value);
   if (!document2.success) throw new Error(message("settings.invalidResponse"));
@@ -631,8 +609,6 @@ function parseConfiguration(value) {
   if (!result.success) throw new Error(message("settings.invalidResponse"));
   const document2 = result.output;
   const definitions = parseDefinitions(document2.setting_ranges);
-  const credentialLimit = safeParse(credentialLimitSchema, document2.credential_limit);
-  if (!credentialLimit.success) throw new Error(message("settings.invalidResponse"));
   const settings = new Map(Object.entries(document2.settings));
   for (const [name, definition] of Object.entries(definitions)) {
     const setting = safeParse(
@@ -644,7 +620,6 @@ function parseConfiguration(value) {
   return {
     revision: document2.revision,
     credentialSource: document2.credential.source,
-    credentialLimit: credentialLimit.output,
     mutationAllowed: document2.mutation_allowed,
     definitions,
     settings: document2.settings
@@ -673,7 +648,7 @@ async function requestConfiguration(fetcher, signal, route = browserRoutes.setti
     method,
     cache: "no-store",
     credentials: "same-origin",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(browserLimits.requestTimeoutMilliseconds)]),
+    signal,
     headers: { "Content-Type": "application/json", "X-KIE-Comfy": "1" }
   };
   if (body !== void 0) options.body = JSON.stringify(body);
@@ -833,7 +808,6 @@ var SettingsDialog = class {
   display(configuration) {
     this.configuration = configuration;
     if (this.inputs.size === 0) this.populateLimits(configuration);
-    this.key.maxLength = configuration.credentialLimit;
     this.key.placeholder = {
       missing: "",
       saved: message("settings.savedKey"),

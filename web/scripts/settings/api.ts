@@ -1,4 +1,3 @@
-import { browserLimits } from '#web/browser';
 import { browserRoutes } from '#web/routes';
 import { parsePublicError } from '#web/schema';
 import { type Configuration, parseConfiguration } from '#web/settings/schema';
@@ -56,7 +55,7 @@ export async function requestConfiguration(
         method,
         cache: 'no-store',
         credentials: 'same-origin',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(browserLimits.requestTimeoutMilliseconds)]),
+        signal,
         headers: { 'Content-Type': 'application/json', 'X-KIE-Comfy': '1' },
     };
     if (body !== undefined) options.body = JSON.stringify(body);

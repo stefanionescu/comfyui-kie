@@ -7,7 +7,7 @@ import tempfile
 
 from ..state.errors import KIEError, ErrorCode
 from ..config.storage import TEMPORARY_PREFIX, STATE_FOLDER_NAMES, PRIVATE_FOLDER_MODE, ENVIRONMENT_VARIABLES
-from ..config.messages.settings import STATE_FILE_SIZE, STATE_DIRECTORY_ABSOLUTE
+from ..config.messages.settings import STATE_DIRECTORY_ABSOLUTE
 
 
 def choose_state_directory() -> Path:
@@ -54,25 +54,4 @@ def save_file(path: Path, content: bytes) -> None:
         temporary_path.unlink(missing_ok=True)
 
 
-def read_file(path: Path, *, max_bytes: int) -> bytes:
-    """Read a state file within its size limit.
-
-    Args:
-        path: The state file to read.
-        max_bytes: The most bytes the file may hold.
-
-    Returns:
-        The content of the file.
-
-    Raises:
-        KIEError: When the file is larger than the limit.
-
-    """
-    with path.open('rb') as stream:
-        content = stream.read(max_bytes + 1)
-    if len(content) > max_bytes:
-        raise KIEError(ErrorCode.CONFIGURATION, STATE_FILE_SIZE)
-    return content
-
-
-__all__ = ['choose_state_directory', 'read_file', 'save_file']
+__all__ = ['choose_state_directory', 'save_file']

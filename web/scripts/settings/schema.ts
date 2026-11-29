@@ -8,7 +8,6 @@ type SettingDefinition = { minimum: number; maximum: number };
 export type Configuration = {
     revision: string;
     credentialSource: 'missing' | 'saved' | 'environment';
-    credentialLimit: number;
     mutationAllowed: boolean;
     definitions: Record<string, SettingDefinition>;
     settings: Record<string, number>;
@@ -31,10 +30,7 @@ const configurationDocumentSchema = v.object({
     }),
     setting_ranges: v.unknown(),
     settings: unknownRecordSchema,
-    credential_limit: v.unknown(),
 });
-
-const credentialLimitSchema = v.pipe(v.number(), v.safeInteger(), v.minValue(1));
 
 /**
 Read the settings fields and ranges supplied by the backend.
@@ -68,8 +64,6 @@ export function parseConfiguration(value: unknown): Configuration {
     if (!result.success) throw new Error(message('settings.invalidResponse'));
     const document = result.output;
     const definitions = parseDefinitions(document.setting_ranges);
-    const credentialLimit = v.safeParse(credentialLimitSchema, document.credential_limit);
-    if (!credentialLimit.success) throw new Error(message('settings.invalidResponse'));
     const settings = new Map(Object.entries(document.settings));
     for (const [name, definition] of Object.entries(definitions)) {
         const setting = v.safeParse(
@@ -81,7 +75,6 @@ export function parseConfiguration(value: unknown): Configuration {
     return {
         revision: document.revision,
         credentialSource: document.credential.source,
-        credentialLimit: credentialLimit.output,
         mutationAllowed: document.mutation_allowed,
         definitions,
         settings: document.settings as Configuration['settings'],

@@ -15,8 +15,8 @@ from pydantic import ValidationError
 from ...state.tasks import TaskRecord
 from ...config.tasks import LABEL_SEPARATOR, LABEL_TIME_CHARACTERS
 from ...state.errors import KIEError, ErrorCode
-from ...storage.files import read_file, save_file
-from ...config.storage import TASK_FILES, MAX_FILE_BYTES
+from ...storage.files import save_file
+from ...config.storage import TASK_FILES
 from ...config.patterns import TASK_ID_PATTERN
 from ...config.messages.tasks import TASK_UNKNOWN
 
@@ -40,7 +40,7 @@ class TaskStore:
     _lock: threading.Lock = field(default_factory=threading.Lock, init=False, repr=False)
 
     def _read_all(self) -> list[TaskRecord]:
-        """Read every record, and skip a damaged, oversized, or other-version file, so it never blocks the rest.
+        """Read every record, and skip a damaged or other-version file, so it never blocks the rest.
 
         Returns:
             The readable records, in the order of their file names.
@@ -51,8 +51,8 @@ class TaskStore:
         records: list[TaskRecord] = []
         for path in sorted(self.directory.glob(f'*{TASK_FILES["SUFFIX"]}')):
             try:
-                records.append(TaskRecord.model_validate_json(read_file(path, max_bytes=MAX_FILE_BYTES['TASK'])))
-            except (OSError, ValidationError, KIEError):
+                records.append(TaskRecord.model_validate_json(path.read_bytes()))
+            except (OSError, ValidationError):
                 continue
         return records
 

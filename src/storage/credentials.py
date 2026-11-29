@@ -3,16 +3,14 @@
 import os
 from pathlib import Path
 
-from .files import read_file
 from ..state.errors import KIEError, ErrorCode
 from ..config.storage import FILE_NAMES, ENVIRONMENT_VARIABLES
-from ..config.security import MAX_CREDENTIAL_CHARACTERS
 from ..state.credentials import Credential
 from ..config.messages.settings import KEY_EMPTY, KEY_REQUIRED, KEY_UNREADABLE, KEY_WHITESPACE
 
 
 def parse_credential(value: str) -> Credential:
-    """Refuse an empty or oversized key, or one with spaces; KIE decides whether a key is valid.
+    """Refuse an empty key, or one with spaces; KIE decides whether a key is valid.
 
     Args:
         value: The key as typed or as stored.
@@ -21,11 +19,11 @@ def parse_credential(value: str) -> Credential:
         The key as a credential.
 
     Raises:
-        KIEError: When the key is empty, too long, or holds whitespace.
+        KIEError: When the key is empty or holds whitespace.
 
     """
-    if not value or value != value.strip() or len(value) > MAX_CREDENTIAL_CHARACTERS:
-        raise KIEError(ErrorCode.CONFIGURATION, KEY_EMPTY.format(maximum=MAX_CREDENTIAL_CHARACTERS))
+    if not value or value != value.strip():
+        raise KIEError(ErrorCode.CONFIGURATION, KEY_EMPTY)
     if any(character.isspace() for character in value):
         raise KIEError(ErrorCode.CONFIGURATION, KEY_WHITESPACE)
     return Credential(value)
@@ -49,7 +47,7 @@ def read_credential(directory: Path) -> Credential:
     path = directory / FILE_NAMES['CREDENTIAL']
     if path.exists():
         try:
-            return parse_credential(read_file(path, max_bytes=MAX_CREDENTIAL_CHARACTERS).decode('utf-8'))
+            return parse_credential(path.read_text(encoding='utf-8'))
         except (OSError, UnicodeError):
             raise KIEError(ErrorCode.CONFIGURATION, KEY_UNREADABLE) from None
     raise KIEError(ErrorCode.AUTHENTICATION, KEY_REQUIRED)

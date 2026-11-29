@@ -11,10 +11,10 @@ from ..state import Json
 from .schema import DEFAULT_SETTINGS, parse_settings
 from ..state.errors import KIEError, ErrorCode
 from ..state.parsing import parse_fields
-from ..storage.files import read_file, save_file
-from ..config.storage import FILE_NAMES, MAX_FILE_BYTES
+from ..storage.files import save_file
+from ..config.storage import FILE_NAMES
 from ..state.settings import Settings, Configuration
-from ..config.security import GENERATION_TOKEN_BYTES, MAX_CREDENTIAL_CHARACTERS
+from ..config.security import GENERATION_TOKEN_BYTES
 from ..config.settings import SETTING_RANGES
 from ..storage.credentials import read_credential, parse_credential, read_credential_source
 from ..config.messages.settings import SETTINGS_CHANGED, SETTING_READ_ONLY, SETTINGS_UNREADABLE
@@ -48,7 +48,7 @@ class ConfigurationStore:
         path = self.directory / FILE_NAMES['SETTINGS']
         settings = DEFAULT_SETTINGS
         if path.exists():
-            settings = parse_settings(parse_fields(read_file(path, max_bytes=MAX_FILE_BYTES['SETTINGS']).decode()))
+            settings = parse_settings(parse_fields(path.read_text()))
         encoded = json.dumps(asdict(settings), sort_keys=True, separators=(',', ':')).encode()
         return settings, hashlib.sha256(encoded).hexdigest()
 
@@ -98,7 +98,6 @@ class ConfigurationStore:
                 name: {'minimum': definition['minimum'], 'maximum': definition['maximum']}
                 for name, definition in SETTING_RANGES.items()
             },
-            'credential_limit': MAX_CREDENTIAL_CHARACTERS,
             'revision': revision,
             'credential': {'source': source},
         }

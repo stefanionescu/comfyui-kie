@@ -34,15 +34,6 @@ JSON_MEDIA_TYPE = 'application/json'
 # Browsers neither cache a reply nor reinterpret its type.
 PRIVATE_HEADERS = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'}
 
-# The extension refuses JSON beyond this size and depth.
-JSON_LIMITS = {
-    'MAX_BYTES': 1_048_576,
-    'MAX_DEPTH': 16,
-}
-
-# The extension refuses a key longer than this.
-MAX_CREDENTIAL_CHARACTERS = 1024
-
 # The bytes of the random token that renews ComfyUI's cache when the key changes.
 GENERATION_TOKEN_BYTES = 16
 
@@ -51,10 +42,8 @@ __all__ = [
     'CROSS_SITE_FETCHES',
     'DEFAULT_PORTS',
     'GENERATION_TOKEN_BYTES',
-    'JSON_LIMITS',
     'JSON_MEDIA_TYPE',
     'LOCAL_HOSTS',
-    'MAX_CREDENTIAL_CHARACTERS',
     'PRIVATE_HEADERS',
     'PROXY_HEADERS',
     'PROXY_HEADER_PREFIX',
